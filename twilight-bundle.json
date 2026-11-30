@@ -4,8 +4,8 @@
         "en": "Special_Catgories"
     },
     "description": {
-        "ar": null,
-        "en": null
+        "ar": "باقة مكونات متكاملة لعرض التصنيفات والمجموعات والعروض الترويجية باحترافية: لوحات تفاعلية، قصص التصنيفات، شبكة بينتو، تبويبات تفاعلية، وبنر عروض مع عدّاد تنازلي — تناسب جميع الأنشطة التجارية.",
+        "en": "A complete storefront showcase bundle for categories and promotions: interactive split panels, category stories, bento grid, tabbed category showcase, and split promo banner with countdown — built for every store vertical."
     },
     "author_email": "support@themiify.com",
     "support_url": "https://themiify.com/",
@@ -18,6 +18,63 @@
             "key": "7c1f2a4d-9b3e-4c8a-a6d1-0e5b9c3f8a21",
             "image": "https://cdn.salla.network/images/themes/default/placeholder.jpg",
             "fields": [
+                {
+                    "id": "layout_style",
+                    "icon": "sicon-layout-grid",
+                    "type": "items",
+                    "format": "dropdown-list",
+                    "source": "Manual",
+                    "label": "شكل عرض القسم",
+                    "required": false,
+                    "searchable": false,
+                    "multichoice": false,
+                    "selected": [
+                        {
+                            "label": "عرض جميع الأشكال معاً (All Layouts)",
+                            "key": "all",
+                            "value": "all"
+                        }
+                    ],
+                    "value": [
+                        {
+                            "label": "عرض جميع الأشكال معاً (All Layouts)",
+                            "key": "all",
+                            "value": "all"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "label": "عرض جميع الأشكال معاً (All Layouts)",
+                            "key": "all",
+                            "value": "all"
+                        },
+                        {
+                            "label": "اللوحات التفاعلية الكلاسيكية (Panels)",
+                            "key": "panels",
+                            "value": "panels"
+                        },
+                        {
+                            "label": "التخطيط التحريري السينمائي (Lookbook)",
+                            "key": "magazine",
+                            "value": "magazine"
+                        },
+                        {
+                            "label": "الأكورديون التفاعلي الموسّع (Accordion)",
+                            "key": "accordion",
+                            "value": "accordion"
+                        },
+                        {
+                            "label": "عرض التركيز والتبديل الجانبي (Spotlight)",
+                            "key": "spotlight",
+                            "value": "spotlight"
+                        },
+                        {
+                            "label": "العرض المتدرج التفاعلي (Coverflow)",
+                            "key": "carousel3d",
+                            "value": "carousel3d"
+                        }
+                    ]
+                },
                 {
                     "id": "slides_per_view",
                     "icon": "sicon-calculator",

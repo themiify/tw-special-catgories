@@ -31,8 +31,16 @@ const updatedSchemaMethod = `static schemaForComponent(e, t = !0) {
               f.value = boolVal;
               f.selected = boolVal;
             } else if (f.type === 'items') {
-              f.value = data[f.id];
-              f.selected = data[f.id];
+              if (Array.isArray(f.options) && f.options.length > 0 && Array.isArray(data[f.id])) {
+                const valid = data[f.id].filter(sel => sel && f.options.some(opt => opt.value === sel.value));
+                if (valid.length > 0) {
+                  f.value = valid;
+                  f.selected = valid;
+                }
+              } else {
+                f.value = data[f.id];
+                f.selected = data[f.id];
+              }
             } else if (f.type === 'collection' && Array.isArray(data[f.id])) {
               f.value = data[f.id].map(item => {
                 if (!item || typeof item !== 'object') return item;

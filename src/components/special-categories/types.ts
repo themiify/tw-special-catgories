@@ -62,8 +62,11 @@ export interface PanelConfig {
   [key: string]: unknown;
 }
 
+export type LayoutStyle = "all" | "panels" | "magazine" | "accordion" | "spotlight" | "carousel3d";
+
 /** Full component configuration (the `config` JSON set from the theme builder). */
 export interface SpecialCategoriesConfig {
+  layout_style?: LayoutStyle | SelectedItem[] | { value?: string } | string;
   panels?: PanelConfig[];
   slides_per_view?: number;
   gap?: number;

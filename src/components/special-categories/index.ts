@@ -2,7 +2,7 @@ import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
-import type { HighlightConfig, LocalizedValue, PanelConfig, SpecialCategoriesConfig } from "./types";
+import type { HighlightConfig, LayoutStyle, LocalizedValue, PanelConfig, SpecialCategoriesConfig } from "./types";
 import { MAX_HIGHLIGHTS } from "./types";
 
 const DESKTOP_BREAKPOINT = 768;
@@ -32,6 +32,7 @@ export default class SpecialCategories extends LitElement {
   @state() private index = 0;
   @state() private perView = 2;
   @state() private dragOffset = 0;
+  @state() private activeTabIndex = 0;
 
   private isPointerDragging = false;
   private pointerStartX = 0;
@@ -577,6 +578,807 @@ export default class SpecialCategories extends LitElement {
     .sc-no-hover .sc-title,
     .sc-no-hover .sc-panel:hover .sc-title {
       transform: none !important;
+    }
+
+    /* =====================================================================
+       Shared Hover Media Helper for Alternative Layouts
+       ===================================================================== */
+    .sc-alt-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding-inline: 1rem;
+    }
+
+    .sc-alt-media {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sc-alt-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: var(--sc-image-fit, contain);
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.45, 0, 0.55, 1), opacity 0.55s cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    .sc-alt-media img.hovered {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
+
+    .sc-alt-card:hover .sc-alt-media img.base.has-pair {
+      opacity: 0;
+    }
+
+    .sc-alt-card:hover .sc-alt-media img.hovered {
+      opacity: 1;
+      transform: scale(1.03);
+    }
+
+    .sc-alt-card:hover .sc-alt-media img.base:not(.has-pair) {
+      transform: scale(1.03);
+    }
+
+    .sc-no-hover .sc-alt-card:hover .sc-alt-media img.base.has-pair {
+      opacity: 1;
+    }
+
+    .sc-no-hover .sc-alt-card:hover .sc-alt-media img.hovered {
+      opacity: 0;
+      transform: none;
+    }
+
+    .sc-no-hover .sc-alt-card:hover .sc-alt-media img.base:not(.has-pair) {
+      transform: none;
+    }
+
+    /* =====================================================================
+       Shared Editorial Highlight Pills (with Icons) & Button
+       ===================================================================== */
+    .sc-alt-highlights {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .sc-alt-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.42rem 0.9rem;
+      border-radius: 9999px;
+      background: var(--sc-badge-bg, #ffffff);
+      color: var(--sc-badge-text, #2b2b2b);
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      
+      transition: transform 0.45s cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    .sc-alt-pill:hover {
+      transform: translateY(-2px);
+      
+    }
+
+    .sc-alt-pill .icon-box {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      background-color: var(--sc-badge-icon, currentColor);
+      -webkit-mask: var(--sc-icon-url) no-repeat center / contain;
+      mask: var(--sc-icon-url) no-repeat center / contain;
+    }
+
+    .sc-alt-pill a.stretched-link {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .sc-alt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.72rem 1.75rem;
+      border-radius: 9999px;
+      background: var(--sc-btn-bg, #ffffff);
+      color: var(--sc-btn-text, #111111);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      
+      transition: transform 0.45s cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    .sc-alt-btn:hover {
+      transform: translateY(-2px);
+      
+    }
+
+    .sc-stage-floor {
+      position: relative;
+    }
+
+    
+
+
+    .sc-alt-card .sc-title,
+    .sc-alt-card .sc-subheading {
+      transition: transform 0.5s cubic-bezier(0.45, 0, 0.55, 1), opacity 0.45s ease;
+    }
+
+    .sc-alt-card:hover .sc-title {
+      transform: translateY(-3px);
+    }
+
+    .sc-alt-card:hover .sc-alt-pill {
+      transform: translateY(-2px);
+    }
+
+    .sc-no-hover .sc-alt-card:hover .sc-title,
+    .sc-no-hover .sc-alt-card:hover .sc-alt-pill,
+    .sc-no-hover .sc-alt-btn:hover {
+      transform: none !important;
+    }
+
+    /* =====================================================================
+       Variant 2: Editorial Magazine Lookbook (.sc-magazine)
+       ===================================================================== */
+    .sc-magazine {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(1.25rem, 2.5vw, 2rem);
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .sc-magazine {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .sc-mag-row.is-staggered {
+        margin-top: 3rem;
+      }
+    }
+
+    .sc-mag-row {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 28px;
+      overflow: hidden;
+      min-height: 580px;
+      isolation: isolate;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.5rem, 3vw, 2.5rem) 0;
+      transition: border-color 0.55s cubic-bezier(0.45, 0, 0.55, 1), transform 0.6s cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    .sc-mag-row:hover {
+      border-color: rgba(0, 0, 0, 0.14);
+    }
+
+    .sc-mag-head {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.55rem;
+    }
+
+    .sc-mag-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .sc-mag-index {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.85rem;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--sc-text, #1a1a1a);
+    }
+
+    .sc-mag-divider {
+      width: 36px;
+      height: 1.5px;
+      background: var(--sc-highlight, #c9a227);
+      transition: width 0.6s cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    .sc-mag-row:hover .sc-mag-divider {
+      width: 68px;
+    }
+
+    .sc-mag-head .sc-title {
+      text-align: center;
+      font-size: clamp(1.75rem, 3vw, 2.65rem);
+      line-height: 1.14;
+    }
+
+    .sc-mag-stage {
+      position: relative;
+      z-index: 1;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 360px;
+      margin-top: 1rem;
+    }
+
+    .sc-mag-media {
+      position: relative;
+      width: 100%;
+      height: 360px;
+    }
+
+    @media (min-width: 860px) {
+      .sc-mag-media {
+        height: 410px;
+      }
+    }
+
+    .sc-mag-footer {
+      position: relative;
+      z-index: 3;
+      padding-block: 1rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .sc-mag-footer .sc-alt-highlights {
+      justify-content: center;
+    }
+
+    /* =====================================================================
+       Variant 3: Interactive Expanding Accordion (.sc-accordion)
+       ===================================================================== */
+    .sc-accordion {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sc-gap, 10px);
+    }
+
+    @media (min-width: 860px) {
+      .sc-accordion {
+        flex-direction: row;
+        height: 560px;
+        align-items: stretch;
+      }
+    }
+
+    .sc-acc-item {
+      position: relative;
+      flex: 1 1 0%;
+      min-height: 110px;
+      border-radius: 22px;
+      overflow: hidden;
+      isolation: isolate;
+      cursor: pointer;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem;
+      transition: flex 0.6s cubic-bezier(0.45, 0, 0.55, 1), min-height 0.55s cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    @media (min-width: 860px) {
+      .sc-acc-item {
+        min-width: 96px;
+        padding: 2rem;
+      }
+
+      .sc-acc-item.is-active {
+        flex: 2.6 1 0%;
+      }
+    }
+
+    @media (max-width: 859px) {
+      .sc-acc-item.is-active {
+        min-height: 460px;
+      }
+    }
+
+    .sc-acc-collapsed-label {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--sc-text, #1a1a1a);
+      transition: opacity 0.45s cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    @media (min-width: 860px) {
+      .sc-acc-item.is-active .sc-acc-collapsed-label {
+        opacity: 0;
+        pointer-events: none;
+        position: absolute;
+      }
+    }
+
+    .sc-acc-body {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      height: 100%;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.35s ease 0.1s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+    }
+
+    @media (min-width: 860px) {
+      .sc-acc-body {
+        grid-template-columns: 1fr 0.95fr;
+        align-items: center;
+      }
+    }
+
+    .sc-acc-item.is-active .sc-acc-body {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .sc-acc-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.9rem;
+    }
+
+    .sc-acc-info .sc-title {
+      text-align: start;
+      font-size: clamp(1.5rem, 2.6vw, 2.3rem);
+      line-height: 1.18;
+    }
+
+    .sc-acc-media {
+      height: 100%;
+      min-height: 240px;
+      max-height: 440px;
+    }
+
+    /* =====================================================================
+       Variant 4: Spotlight Switcher (.sc-spotlight)
+       ===================================================================== */
+    .sc-spotlight {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+
+    @media (min-width: 900px) {
+      .sc-spotlight {
+        grid-template-columns: 360px 1fr;
+      }
+    }
+
+    .sc-spot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      justify-content: center;
+      padding: 0.85rem;
+      border-radius: 26px;
+      background: rgba(0, 0, 0, 0.025);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .sc-spot-item {
+      appearance: none;
+      width: 100%;
+      text-align: start;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.9rem 1rem;
+      border-radius: 18px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--sc-text, #1a1a1a);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.5s cubic-bezier(0.45, 0, 0.55, 1), background-color 0.45s cubic-bezier(0.45, 0, 0.55, 1), border-color 0.45s ease;
+    }
+
+    .sc-spot-item:hover {
+      background: rgba(255, 255, 255, 0.75);
+      border-color: rgba(0, 0, 0, 0.08);
+    }
+
+    .sc-spot-item.is-active {
+      background: #ffffff;
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .sc-spot-item.is-active::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      top: 18%;
+      bottom: 18%;
+      width: 3px;
+      border-radius: 9999px;
+      background: var(--sc-highlight, #c9a227);
+    }
+
+    .sc-spot-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      opacity: 0.45;
+      min-width: 1.4rem;
+    }
+
+    .sc-spot-item.is-active .sc-spot-num {
+      opacity: 1;
+      color: var(--sc-highlight, #c9a227);
+    }
+
+    .sc-spot-thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: rgba(0, 0, 0, 0.04);
+    }
+
+    .sc-spot-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      transition: transform 0.5s cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    .sc-spot-item:hover .sc-spot-thumb img {
+      transform: scale(1.06);
+    }
+
+    .sc-spot-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .sc-spot-sub {
+      font-size: 0.75rem;
+      opacity: 0.7;
+    }
+
+    .sc-spot-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @keyframes scSpotInfoIn {
+      0% {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scSpotMediaIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .sc-spot-stage {
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      isolation: isolate;
+      min-height: 520px;
+      display: grid;
+      grid-template-columns: 1fr;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      transition: background-color 0.6s cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    @media (min-width: 768px) {
+      .sc-spot-stage {
+        grid-template-columns: 1.05fr 0.95fr;
+      }
+    }
+
+    .sc-spot-info {
+      position: relative;
+      z-index: 2;
+      padding: clamp(2rem, 4.5vw, 3.5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 1.15rem;
+      animation: scSpotInfoIn 0.55s cubic-bezier(0.45, 0, 0.55, 1) both;
+    }
+
+    .sc-spot-info .sc-title {
+      text-align: start;
+      font-size: clamp(1.7rem, 3vw, 2.6rem);
+      line-height: 1.18;
+    }
+
+    .sc-spot-media {
+      position: relative;
+      z-index: 1;
+      min-height: 380px;
+      height: 100%;
+      padding: 2rem 2rem 0;
+      animation: scSpotMediaIn 0.6s cubic-bezier(0.45, 0, 0.55, 1) both;
+    }
+
+    /* =====================================================================
+       Variant 5: Perspective Coverflow (.sc-coverflow)
+       ===================================================================== */
+    @keyframes scCfEnter {
+      0% {
+        opacity: 0.35;
+        transform: scale(0.965);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .sc-coverflow-wrap {
+      position: relative;
+      padding-block: 0.5rem 1rem;
+    }
+
+    .sc-coverflow-track {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 1.15rem;
+    }
+
+    .sc-cf-card {
+      position: relative;
+      flex: 1 1 100%;
+      max-width: 960px;
+      border-radius: 28px;
+      overflow: hidden;
+      isolation: isolate;
+      min-height: 500px;
+      display: grid;
+      grid-template-columns: 1fr;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      transition: flex 0.65s cubic-bezier(0.45, 0, 0.55, 1), opacity 0.6s cubic-bezier(0.45, 0, 0.55, 1), transform 0.65s cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    .sc-cf-card.is-center {
+      animation: scCfEnter 0.65s cubic-bezier(0.45, 0, 0.55, 1) both;
+    }
+
+    @media (min-width: 768px) {
+      .sc-cf-card {
+        grid-template-columns: 1.05fr 0.95fr;
+      }
+    }
+
+    .sc-cf-card.is-side {
+      display: none;
+    }
+
+    @media (min-width: 1024px) {
+      .sc-cf-card.is-center {
+        flex: 0 0 72%;
+      }
+
+      .sc-cf-card.is-side {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        flex: 0 0 24%;
+        min-height: 500px;
+        opacity: 0.58;
+        transform: scale(0.94);
+        cursor: pointer;
+        padding: 1.5rem;
+      }
+
+      .sc-cf-card.is-side:hover {
+        opacity: 0.88;
+        transform: scale(0.965);
+      }
+
+      .sc-cf-card.is-side .sc-cf-side-head {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.3rem;
+      }
+
+      .sc-cf-card.is-side .sc-title {
+        font-size: 1.35rem;
+        line-height: 1.2;
+      }
+
+      .sc-cf-card.is-side .sc-cf-media {
+        min-height: 310px;
+        padding: 0.5rem 0 0;
+      }
+    }
+
+    .sc-cf-info {
+      position: relative;
+      z-index: 2;
+      padding: clamp(2rem, 4.5vw, 3.5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 1.1rem;
+    }
+
+    .sc-cf-info .sc-title {
+      text-align: start;
+      font-size: clamp(1.65rem, 2.9vw, 2.55rem);
+      line-height: 1.18;
+    }
+
+    .sc-cf-media {
+      position: relative;
+      z-index: 1;
+      min-height: 360px;
+      height: 100%;
+      padding: 2rem 2rem 0;
+    }
+
+    .sc-cf-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .sc-cf-nav.is-rtl {
+      flex-direction: row-reverse;
+    }
+
+    .sc-cf-arrow {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      background: var(--sc-btn-bg, #ffffff);
+      color: var(--sc-btn-text, #111827);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.45s cubic-bezier(0.45, 0, 0.55, 1), background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .sc-cf-arrow svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.45s cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    .sc-cf-arrow:hover {
+      background: var(--sc-text, #111827);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .sc-cf-arrow.is-prev:hover svg {
+      transform: translateX(-2px);
+    }
+
+    .sc-cf-arrow.is-next:hover svg {
+      transform: translateX(2px);
+    }
+
+    .sc-cf-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .sc-cf-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      border: none;
+      padding: 0;
+      background: rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transition: width 0.45s cubic-bezier(0.45, 0, 0.55, 1), background-color 0.4s ease;
+    }
+
+    .sc-cf-dot.is-active {
+      width: 24px;
+      background: var(--sc-text, #111827);
+    }
+
+    /* =====================================================================
+       Showcase All Mode (.sc-showcase-stack)
+       ===================================================================== */
+    .sc-showcase-stack {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(3rem, 6vw, 5rem);
+    }
+
+    .sc-showcase-block {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .sc-showcase-label {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding-inline: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      opacity: 0.65;
+    }
+
+    .sc-showcase-label::after {
+      content: "";
+      flex: 1 1 auto;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.15;
     }
   `;
 
@@ -1151,102 +1953,519 @@ export default class SpecialCategories extends LitElement {
     `;
   }
 
-  render() {
-    const panels = this.panels;
-    if (!panels.length) return nothing;
+  private get layoutStyle(): LayoutStyle {
+    const raw = this.settings.layout_style;
+    let val = "all";
+    if (typeof raw === "string") {
+      val = raw.trim();
+    } else if (Array.isArray(raw) && raw[0] && typeof raw[0] === "object") {
+      val = String((raw[0] as { value?: unknown }).value || "all").trim();
+    } else if (raw && typeof raw === "object") {
+      val = String((raw as { value?: unknown }).value || "all").trim();
+    }
+    if (
+      val === "all" ||
+      val === "panels" ||
+      val === "magazine" ||
+      val === "accordion" ||
+      val === "spotlight" ||
+      val === "carousel3d"
+    ) {
+      return val;
+    }
+    return "all";
+  }
 
+  private renderBgLayers(panel: PanelConfig) {
+    const hoverEnabled = this.isHoverActive;
+    const bgImage = this.resolveImage(panel.bg_image);
+    const bgImageHover = hoverEnabled ? this.resolveImage(panel.bg_image_hover) : "";
+    if (!bgImage && !bgImageHover) return nothing;
+    return html`
+      ${bgImage
+        ? html`<figure class="sc-bg">
+            <img src=${bgImage} alt="" loading="lazy" decoding="async" @error=${this.onBgImageError} />
+          </figure>`
+        : nothing}
+      ${bgImageHover
+        ? html`<figure class="sc-bg-hover">
+            <img src=${bgImageHover} alt="" loading="lazy" decoding="async" @error=${this.onBgImageError} />
+          </figure>`
+        : nothing}
+      <div class="sc-overlay"></div>
+    `;
+  }
+
+  private renderAltMedia(panel: PanelConfig, extraClass: string) {
+    const mainImage = this.resolveMainImage(panel);
+    const hoverImage = this.isHoverActive ? this.resolveImage(panel.main_image_hover) : "";
+    const hasPair = Boolean(hoverImage);
+    return html`
+      <div class="sc-alt-media sc-stage-floor ${extraClass}">
+        <img
+          class="base ${classMap({ "has-pair": hasPair })}"
+          src=${mainImage}
+          alt=${this.panelTitle(panel)}
+          loading="lazy"
+          decoding="async"
+          @error=${this.onImageError}
+        />
+        ${hasPair
+          ? html`<img
+              class="hovered"
+              src=${hoverImage}
+              alt=${this.panelTitle(panel)}
+              loading="lazy"
+              decoding="async"
+              @error=${this.onHoverImageError}
+            />`
+          : nothing}
+      </div>
+    `;
+  }
+
+  private renderIconHighlights(panel: PanelConfig) {
+    const items = this.panelHighlights(panel);
+    if (!items.length) return nothing;
+    return html`
+      <ul class="sc-alt-highlights">
+        ${items.map(
+          (item) => html`
+            <li class="sc-alt-pill">
+              ${item.link
+                ? html`<a class="stretched-link" href=${item.link} aria-label=${item.title ?? ""}></a>`
+                : nothing}
+              ${item.icon
+                ? html`<span
+                    class="icon-box"
+                    style=${`--sc-icon-url:url('${item.icon}')`}
+                    role="img"
+                    aria-label=${item.title ?? ""}
+                  ></span>`
+                : nothing}
+              <span>${item.title}</span>
+            </li>
+          `
+        )}
+      </ul>
+    `;
+  }
+
+  private renderAltButton(panel: PanelConfig) {
+    const label = this.t(panel.button_text);
+    if (!label) return nothing;
+    const link = this.panelLink(panel) || "#";
+    return html`<a class="sc-alt-btn" href=${link}>${label}</a>`;
+  }
+
+  private renderMagazine(panels: PanelConfig[]) {
+    return html`
+      <div class="sc-alt-container">
+        <div class="sc-magazine" style=${this.panelStyle()}>
+          ${repeat(
+            panels,
+            (panel, i) => `${this.panelTitle(panel)}-${i}`,
+            (panel, i) => {
+              const bgColor = this.t(panel.bg_color as string | undefined) || "#F5F5F5";
+              return html`
+                <div
+                  class="sc-alt-card sc-mag-row ${classMap({ "is-staggered": i % 2 === 1 })}"
+                  style="background-color: ${bgColor};"
+                >
+                  ${this.renderBgLayers(panel)}
+                  <div class="sc-mag-head">
+                    ${this.t(panel.subheading)
+                      ? html`<div class="sc-subheading">${this.t(panel.subheading)}</div>`
+                      : nothing}
+                    ${this.panelTitle(panel) ? this.renderTitle(panel) : nothing}
+                  </div>
+                  <div class="sc-mag-stage">
+                    ${this.renderAltMedia(panel, "sc-mag-media")}
+                  </div>
+                  <div class="sc-mag-footer">
+                    ${this.renderIconHighlights(panel)}
+                    ${this.renderAltButton(panel)}
+                  </div>
+                </div>
+              `;
+            }
+          )}
+        </div>
+      </div>
+    `;
+  }
+
+  private renderAccordion(panels: PanelConfig[]) {
+    const safeIdx = Math.min(this.activeTabIndex, panels.length - 1);
+    return html`
+      <div class="sc-alt-container">
+        <div class="sc-accordion" style=${this.panelStyle()}>
+          ${repeat(
+            panels,
+            (panel, i) => `${this.panelTitle(panel)}-${i}`,
+            (panel, i) => {
+              const bgColor = this.t(panel.bg_color as string | undefined) || "#F5F5F5";
+              const isActive = i === safeIdx;
+              const title = this.panelTitle(panel) || `لوحة ${i + 1}`;
+              return html`
+                <div
+                  class="sc-alt-card sc-acc-item ${classMap({ "is-active": isActive })}"
+                  style="background-color: ${bgColor};"
+                  @mouseenter=${() => {
+                    this.activeTabIndex = i;
+                  }}
+                  @click=${() => {
+                    this.activeTabIndex = i;
+                  }}
+                >
+                  ${this.renderBgLayers(panel)}
+                  <div class="sc-acc-collapsed-label">
+                    <span>${title}</span>
+                  </div>
+                  <div class="sc-acc-body">
+                    <div class="sc-acc-info">
+                      ${this.t(panel.subheading)
+                        ? html`<div class="sc-subheading">${this.t(panel.subheading)}</div>`
+                        : nothing}
+                      ${this.panelTitle(panel) ? this.renderTitle(panel) : nothing}
+                      ${this.renderIconHighlights(panel)}
+                      ${this.renderAltButton(panel)}
+                    </div>
+                    ${this.renderAltMedia(panel, "sc-acc-media")}
+                  </div>
+                </div>
+              `;
+            }
+          )}
+        </div>
+      </div>
+    `;
+  }
+
+  private renderSpotlight(panels: PanelConfig[]) {
+    const safeIdx = Math.min(this.activeTabIndex, panels.length - 1);
+    const activePanel = panels[safeIdx];
+    const bgColor = this.t(activePanel.bg_color as string | undefined) || "#F5F5F5";
+
+    return html`
+      <div class="sc-alt-container" style=${this.panelStyle()}>
+        <div class="sc-spotlight">
+          <div class="sc-spot-list" role="tablist">
+            ${repeat(
+              panels,
+              (panel, i) => `${this.panelTitle(panel)}-${i}`,
+              (panel, i) => {
+                const isActive = i === safeIdx;
+                return html`
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected=${isActive}
+                    class="sc-spot-item ${classMap({ "is-active": isActive })}"
+                    @click=${() => {
+                      this.activeTabIndex = i;
+                    }}
+                  >
+                    <span class="sc-spot-thumb">
+                      <img
+                        src=${this.resolveMainImage(panel)}
+                        alt=${this.panelTitle(panel)}
+                        loading="lazy"
+                        @error=${this.onImageError}
+                      />
+                    </span>
+                    <span class="sc-spot-meta">
+                      ${this.t(panel.subheading)
+                        ? html`<span class="sc-spot-sub">${this.t(panel.subheading)}</span>`
+                        : nothing}
+                      <span class="sc-spot-title">${this.panelTitle(panel) || `لوحة ${i + 1}`}</span>
+                    </span>
+                  </button>
+                `;
+              }
+            )}
+          </div>
+
+          ${repeat(
+            [activePanel],
+            () => safeIdx,
+            (panel) => html`
+              <div class="sc-alt-card sc-spot-stage" style="background-color: ${bgColor};" role="tabpanel">
+                ${this.renderBgLayers(panel)}
+                <div class="sc-spot-info">
+                  ${this.t(panel.subheading)
+                    ? html`<div class="sc-subheading">${this.t(panel.subheading)}</div>`
+                    : nothing}
+                  ${this.panelTitle(panel) ? this.renderTitle(panel) : nothing}
+                  ${this.renderIconHighlights(panel)}
+                  ${this.renderAltButton(panel)}
+                </div>
+                ${this.renderAltMedia(panel, "sc-spot-media")}
+              </div>
+            `
+          )}
+        </div>
+      </div>
+    `;
+  }
+
+  private renderCarousel3D(panels: PanelConfig[]) {
+    const safeIdx = Math.min(this.activeTabIndex, panels.length - 1);
+    const prevIdx = (safeIdx - 1 + panels.length) % panels.length;
+    const nextIdx = (safeIdx + 1) % panels.length;
+    const visibleIndices =
+      panels.length >= 3 ? [prevIdx, safeIdx, nextIdx] : panels.length === 2 ? [safeIdx, nextIdx] : [safeIdx];
+
+    return html`
+      <div class="sc-alt-container sc-coverflow-wrap" style=${this.panelStyle()}>
+        <div class="sc-coverflow-track">
+          ${repeat(
+            visibleIndices.map((idx, pos) => ({ idx, pos })),
+            (entry) => `${entry.idx}-${entry.pos}-${safeIdx}`,
+            (entry) => {
+              const { idx, pos } = entry;
+              const panel = panels[idx];
+              const isCenter = idx === safeIdx && (panels.length !== 2 || pos === 0);
+              const bgColor = this.t(panel.bg_color as string | undefined) || "#F5F5F5";
+
+              if (!isCenter) {
+                return html`
+                  <div
+                    class="sc-alt-card sc-cf-card is-side"
+                    style="background-color: ${bgColor};"
+                    @click=${() => {
+                      this.activeTabIndex = idx;
+                    }}
+                  >
+                    ${this.renderBgLayers(panel)}
+                    <div class="sc-cf-side-head">
+                      ${this.t(panel.subheading)
+                        ? html`<div class="sc-subheading">${this.t(panel.subheading)}</div>`
+                        : nothing}
+                      ${this.panelTitle(panel) ? this.renderTitle(panel) : nothing}
+                    </div>
+                    ${this.renderAltMedia(panel, "sc-cf-media")}
+                  </div>
+                `;
+              }
+
+              return html`
+                <div class="sc-alt-card sc-cf-card is-center" style="background-color: ${bgColor};">
+                  ${this.renderBgLayers(panel)}
+                  <div class="sc-cf-info">
+                    ${this.t(panel.subheading)
+                      ? html`<div class="sc-subheading">${this.t(panel.subheading)}</div>`
+                      : nothing}
+                    ${this.panelTitle(panel) ? this.renderTitle(panel) : nothing}
+                    ${this.renderIconHighlights(panel)}
+                    ${this.renderAltButton(panel)}
+                  </div>
+                  ${this.renderAltMedia(panel, "sc-cf-media")}
+                </div>
+              `;
+            }
+          )}
+        </div>
+
+        ${panels.length > 1
+          ? html`
+              <div class="sc-cf-nav ${classMap({ "is-rtl": this.isRTL })}">
+                <button
+                  type="button"
+                  class="sc-cf-arrow is-prev"
+                  aria-label="Previous"
+                  @click=${() => {
+                    this.activeTabIndex = prevIdx;
+                  }}
+                >
+                  <svg viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                    <path d="M8.34 5.18H2.06" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
+                    <path d="M5.05 1.67L1.56 5.16l3.49 3.22" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+
+                <div class="sc-cf-dots">
+                  ${panels.map(
+                    (_, i) => html`
+                      <button
+                        type="button"
+                        class="sc-cf-dot ${classMap({ "is-active": i === safeIdx })}"
+                        aria-label="الانتقال إلى اللوحة ${i + 1}"
+                        @click=${() => {
+                          this.activeTabIndex = i;
+                        }}
+                      ></button>
+                    `
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  class="sc-cf-arrow is-next"
+                  aria-label="Next"
+                  @click=${() => {
+                    this.activeTabIndex = nextIdx;
+                  }}
+                >
+                  <svg viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                    <path d="M1.66 5.18h6.28" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
+                    <path d="M4.95 1.67l3.49 3.49-3.49 3.22" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+            `
+          : nothing}
+      </div>
+    `;
+  }
+
+  private renderPanelsSlider(panels: PanelConfig[]) {
     const s = this.settings;
     const showArrows = toBoolean(s.show_arrows, true) && panels.length > this.perView;
     const showDots = toBoolean(s.show_dots, true) && panels.length > this.perView;
     const maxIndex = Math.max(0, panels.length - this.perView);
 
     return html`
+      <div class="sc-slider" @wheel=${this.onTrackWheel}>
+        <div
+          class="sc-track"
+          style=${this.trackStyle}
+          @pointerdown=${this.onPointerDown}
+          @pointermove=${this.onPointerMove}
+          @pointerup=${this.onPointerUp}
+          @pointercancel=${this.onPointerUp}
+          @dragstart=${(e: DragEvent) => e.preventDefault()}
+        >
+          ${repeat(
+            panels,
+            (panel, i) => `${this.panelTitle(panel)}-${this.resolveImage(panel.main_image)}-${i}`,
+            (panel, i) =>
+              this.renderPanel(panel, i >= this.index && i < this.index + this.perView)
+          )}
+        </div>
+
+        ${showArrows
+          ? html`
+              <div class="sc-controls ${classMap({ "is-rtl": this.isRTL })}">
+                <button
+                  type="button"
+                  class="sc-arrow"
+                  aria-label="Previous"
+                  ?disabled=${this.index <= 0}
+                  @click=${this.prev}
+                >
+                  <svg viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                    <path d="M8.34 5.18H2.06" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
+                    <path
+                      d="M5.05 1.67L1.56 5.16l3.49 3.22"
+                      stroke="currentColor"
+                      stroke-width="1"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="sc-arrow"
+                  aria-label="Next"
+                  ?disabled=${this.index >= maxIndex}
+                  @click=${this.next}
+                >
+                  <svg viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                    <path d="M1.66 5.18h6.28" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
+                    <path
+                      d="M4.95 1.67l3.49 3.49-3.49 3.22"
+                      stroke="currentColor"
+                      stroke-width="1"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            `
+          : nothing}
+
+        ${showDots
+          ? html`
+              <div class="sc-dots">
+                ${repeat(
+                  Array.from({ length: maxIndex + 1 }, (_, i) => i),
+                  (i: number) => i,
+                  (i: number) => html`
+                    <button
+                      type="button"
+                      class="sc-dot ${classMap({ "is-active": i === this.index })}"
+                      aria-label="الانتقال إلى اللوحة ${i + 1}"
+                      @click=${() => {
+                        this.index = i;
+                      }}
+                    ></button>
+                  `
+                )}
+              </div>
+            `
+          : nothing}
+      </div>
+    `;
+  }
+
+  private renderAllShowcase(panels: PanelConfig[]) {
+    return html`
+      <div class="sc-showcase-stack">
+        <div class="sc-showcase-block">
+          ${this.renderPanelsSlider(panels)}
+        </div>
+        <div class="sc-showcase-block">
+          ${this.renderMagazine(panels)}
+        </div>
+        <div class="sc-showcase-block">
+          ${this.renderAccordion(panels)}
+        </div>
+        <div class="sc-showcase-block">
+          ${this.renderSpotlight(panels)}
+        </div>
+        <div class="sc-showcase-block">
+          ${this.renderCarousel3D(panels)}
+        </div>
+      </div>
+    `;
+  }
+
+  render() {
+    const panels = this.panels;
+    if (!panels.length) return nothing;
+
+    const variant = this.layoutStyle;
+    let body;
+    switch (variant) {
+      case "all":
+        body = this.renderAllShowcase(panels);
+        break;
+      case "magazine":
+        body = this.renderMagazine(panels);
+        break;
+      case "accordion":
+        body = this.renderAccordion(panels);
+        break;
+      case "spotlight":
+        body = this.renderSpotlight(panels);
+        break;
+      case "carousel3d":
+        body = this.renderCarousel3D(panels);
+        break;
+      default:
+        body = this.renderPanelsSlider(panels);
+        break;
+    }
+
+    return html`
       <div
         class="sc-section ${classMap({ "sc-no-hover": !this.isHoverActive })}"
         style=${this.sectionStyle()}
       >
-        <div class="sc-slider" @wheel=${this.onTrackWheel}>
-          <div
-            class="sc-track"
-            style=${this.trackStyle}
-            @pointerdown=${this.onPointerDown}
-            @pointermove=${this.onPointerMove}
-            @pointerup=${this.onPointerUp}
-            @pointercancel=${this.onPointerUp}
-            @dragstart=${(e: DragEvent) => e.preventDefault()}
-          >
-            ${repeat(
-              panels,
-              (panel, i) => `${this.panelTitle(panel)}-${this.resolveImage(panel.main_image)}-${i}`,
-              (panel, i) =>
-                this.renderPanel(panel, i >= this.index && i < this.index + this.perView)
-            )}
-          </div>
-
-          ${showArrows
-            ? html`
-                <div class="sc-controls ${classMap({ "is-rtl": this.isRTL })}">
-                  <button
-                    type="button"
-                    class="sc-arrow"
-                    aria-label="Previous"
-                    ?disabled=${this.index <= 0}
-                    @click=${this.prev}
-                  >
-                    <svg viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                      <path d="M8.34 5.18H2.06" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
-                      <path
-                        d="M5.05 1.67L1.56 5.16l3.49 3.22"
-                        stroke="currentColor"
-                        stroke-width="1"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    class="sc-arrow"
-                    aria-label="Next"
-                    ?disabled=${this.index >= maxIndex}
-                    @click=${this.next}
-                  >
-                    <svg viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                      <path d="M1.66 5.18h6.28" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
-                      <path
-                        d="M4.95 1.67l3.49 3.49-3.49 3.22"
-                        stroke="currentColor"
-                        stroke-width="1"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                  </button>
-                </div>
-              `
-            : nothing}
-
-          ${showDots
-            ? html`
-                <div class="sc-dots">
-                  ${repeat(
-                    Array.from({ length: maxIndex + 1 }, (_, i) => i),
-                    (i: number) => i,
-                    (i: number) => html`
-                      <button
-                        type="button"
-                        class="sc-dot ${classMap({ "is-active": i === this.index })}"
-                        aria-label="الانتقال إلى اللوحة ${i + 1}"
-                        @click=${() => {
-                          this.index = i;
-                        }}
-                      ></button>
-                    `
-                  )}
-                </div>
-              `
-            : nothing}
-        </div>
+        ${body}
       </div>
     `;
   }
