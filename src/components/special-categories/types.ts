@@ -4,6 +4,9 @@ export interface SelectedItem {
   value: string | number;
   key?: string;
   url?: string;
+  image?: unknown;
+  icon?: unknown;
+  [key: string]: unknown;
 }
 
 /**

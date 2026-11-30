@@ -1,14 +1,14 @@
-import { LitElement as _, css as S, html as o, nothing as c } from "lit";
-import { property as z, state as v } from "lit/decorators.js";
+import { LitElement as S, css as z, html as a, nothing as c } from "lit";
+import { property as L, state as w } from "lit/decorators.js";
 import { classMap as g } from "lit/directives/class-map.js";
 import { repeat as b } from "lit/directives/repeat.js";
-const P = 5;
-var M = Object.defineProperty, m = (l, t, e, i) => {
+const M = 5;
+var E = Object.defineProperty, m = (l, t, e, i) => {
   for (var s = void 0, n = l.length - 1, r; n >= 0; n--)
     (r = l[n]) && (s = r(t, e, s) || s);
-  return s && M(t, e, s), s;
+  return s && E(t, e, s), s;
 };
-const y = 768;
+const $ = 768, v = "https://cdn.salla.network/images/themes/default/placeholder.jpg", k = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500' fill='%23f3f4f6'%3E%3Crect width='400' height='500' fill='%23f3f4f6'/%3E%3Cpath d='M160 210a40 40 0 1 0 80 0 40 40 0 1 0-80 0zm-50 170h180l-55-73-35 44-25-31-65 60z' fill='%239ca3af'/%3E%3C/svg%3E";
 function f(l, t = !1) {
   if (l == null || l === "") return t;
   if (typeof l == "boolean") return l;
@@ -20,13 +20,27 @@ function f(l, t = !1) {
   }
   return t;
 }
-const x = class x extends _ {
+const x = class x extends S {
   constructor() {
     super(...arguments), this.index = 0, this.perView = 2, this.dragOffset = 0, this.isPointerDragging = !1, this.pointerStartX = 0, this.pointerStartY = 0, this.isHorizontalSwipe = !1, this.wheelLock = !1, this.mediaQuery = null, this.onSettingsChanged = () => {
       this.syncPerView(), this.requestUpdate();
     }, this.syncPerView = () => {
-      const t = this.mediaQuery ? this.mediaQuery.matches : window.innerWidth >= y, e = Number(this.settings.slides_per_view), i = !isNaN(e) && e >= 1 ? Math.min(3, Math.max(1, Math.round(e))) : 2;
+      const t = this.mediaQuery ? this.mediaQuery.matches : window.innerWidth >= $, e = Number(this.settings.slides_per_view), i = !isNaN(e) && e >= 1 ? Math.min(3, Math.max(1, Math.round(e))) : 2;
       this.perView = t ? i : 1, this.clampIndex();
+    }, this.onImageError = (t) => {
+      const e = t.currentTarget;
+      e && (e.src !== v && !e.src.startsWith("data:image/svg") ? e.src = v : e.src !== k && (e.src = k));
+    }, this.onHoverImageError = (t) => {
+      const e = t.currentTarget;
+      if (!e) return;
+      e.style.display = "none";
+      const i = e.previousElementSibling;
+      i && i.classList.remove("has-pair");
+    }, this.onBgImageError = (t) => {
+      const e = t.currentTarget;
+      if (!e) return;
+      const i = e.closest("figure");
+      i ? i.style.display = "none" : e.style.display = "none";
     };
   }
   get settings() {
@@ -57,7 +71,7 @@ const x = class x extends _ {
     return Array.isArray(t) ? t.filter(
       (e) => {
         var i;
-        return !!(this.panelTitle(e) || (i = e == null ? void 0 : e.category) != null && i.length || this.resolveImage(e.main_image));
+        return !!(this.panelTitle(e) || (i = e == null ? void 0 : e.category) != null && i.length || this.resolveImage(e.main_image) || this.t(e.button_text));
       }
     ) : [];
   }
@@ -65,7 +79,7 @@ const x = class x extends _ {
     super.willUpdate(t), this.syncPerView();
   }
   connectedCallback() {
-    super.connectedCallback(), this.mediaQuery = window.matchMedia(`(min-width: ${y}px)`), this.syncPerView(), this.mediaQuery.addEventListener("change", this.syncPerView), window.addEventListener("resize", this.syncPerView), document.addEventListener("formbuilder-settings-changed", this.onSettingsChanged);
+    super.connectedCallback(), this.mediaQuery = window.matchMedia(`(min-width: ${$}px)`), this.syncPerView(), this.mediaQuery.addEventListener("change", this.syncPerView), window.addEventListener("resize", this.syncPerView), document.addEventListener("formbuilder-settings-changed", this.onSettingsChanged);
   }
   disconnectedCallback() {
     var t;
@@ -102,8 +116,8 @@ const x = class x extends _ {
       }
     if (this.isHorizontalSwipe) {
       const r = Math.max(0, this.panels.length - this.perView);
-      let a = e;
-      this.isRTL ? (this.index === 0 && a < 0 && (a *= 0.35), this.index === r && a > 0 && (a *= 0.35)) : (this.index === 0 && a > 0 && (a *= 0.35), this.index === r && a < 0 && (a *= 0.35)), this.dragOffset = a;
+      let o = e;
+      this.isRTL ? (this.index === 0 && o < 0 && (o *= 0.35), this.index === r && o > 0 && (o *= 0.35)) : (this.index === 0 && o > 0 && (o *= 0.35), this.index === r && o < 0 && (o *= 0.35)), this.dragOffset = o;
     }
   }
   onPointerUp() {
@@ -135,16 +149,16 @@ const x = class x extends _ {
     return `flex-basis: calc((100% - ${(!isNaN(t) && t >= 0 ? t : 8) * (this.perView - 1)}px) / ${this.perView});`;
   }
   sectionStyle() {
-    const t = this.settings, e = f(t.enable_custom_height, !1), i = (d, w) => {
-      if (d == null || d === "") return w;
+    const t = this.settings, e = f(t.enable_custom_height, !1), i = (d, y) => {
+      if (d == null || d === "") return y;
       if (typeof d == "string") {
         const p = d.trim();
         if (p.endsWith("vh") || p.endsWith("px") || p.endsWith("%") || p.endsWith("rem"))
           return p;
       }
       const u = Number(d);
-      return isNaN(u) || u <= 0 ? w : `${u}vh`;
-    }, s = e ? i(t.panel_min_height, "80vh") : "100vh", n = e ? i(t.panel_min_height_mobile, "70vh") : "100vh", r = Number(t.title_size) || 36, a = t.overlay_opacity !== void 0 ? Number(t.overlay_opacity) / 100 : 0.5, k = Number(t.section_padding_top) || 0, $ = Number(t.section_padding_bottom) || 0;
+      return isNaN(u) || u <= 0 ? y : `${u}vh`;
+    }, s = e ? i(t.panel_min_height, "80vh") : "100vh", n = e ? i(t.panel_min_height_mobile, "70vh") : "100vh", r = Number(t.title_size) || 36, o = t.overlay_opacity !== void 0 ? Number(t.overlay_opacity) / 100 : 0.5, _ = Number(t.section_padding_top) || 0, I = Number(t.section_padding_bottom) || 0;
     return [
       `--sc-section-bg: ${t.section_bg_color || "#111827"}`,
       `--sc-text: ${t.text_color || "#ffffff"}`,
@@ -158,9 +172,9 @@ const x = class x extends _ {
       `--sc-image-fit: ${f(t.image_cover, !1) ? "cover" : "contain"}`,
       `--sc-min-height: ${s}`,
       `--sc-min-height-mobile: ${n}`,
-      `--sc-overlay-opacity: ${a}`,
-      `padding-block-start: ${k}px`,
-      `padding-block-end: ${$}px`
+      `--sc-overlay-opacity: ${o}`,
+      `padding-block-start: ${_}px`,
+      `padding-block-end: ${I}px`
     ].join(";");
   }
   /** The builder may deliver localized values as `{ar, en}` — pick the current language. */
@@ -248,6 +262,10 @@ const x = class x extends _ {
     }
     return "";
   }
+  resolveMainImage(t) {
+    var e, i, s, n;
+    return this.resolveImage(t.main_image) || this.resolveImage((i = (e = t.category) == null ? void 0 : e[0]) == null ? void 0 : i.image) || this.resolveImage((n = (s = t.category) == null ? void 0 : s[0]) == null ? void 0 : n.icon) || v;
+  }
   /** Resolve a panel link: explicit button_url or button_link wins, otherwise category. */
   panelLink(t) {
     var s;
@@ -264,10 +282,10 @@ const x = class x extends _ {
     const e = this.panelTitle(t).split(/\s+/).filter(Boolean), i = new Set(
       (this.t(t.highlighted_words) ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)
     );
-    return o`
+    return a`
       <h2 class="sc-title">
         ${e.map(
-      (s) => o`<span class=${g({ accent: i.has(s.toLowerCase()) })}
+      (s) => a`<span class=${g({ accent: i.has(s.toLowerCase()) })}
             >${s}</span
           >&nbsp;`
     )}
@@ -278,7 +296,7 @@ const x = class x extends _ {
     const i = this.t(t.button_text);
     if (!i) return c;
     const s = this.panelLink(t) || "#";
-    return o`
+    return a`
       <div class="sc-btn ${e}">
         <a href=${s} aria-label=${i}>
           <span>${i}</span>
@@ -288,7 +306,7 @@ const x = class x extends _ {
   }
   panelHighlights(t) {
     const e = [];
-    for (let i = 1; i <= P; i++) {
+    for (let i = 1; i <= M; i++) {
       const s = this.t(t[`highlight_${i}_title`]), n = this.resolveImage(t[`highlight_${i}_icon`]), r = this.resolveUrl(t[`highlight_${i}_url`]) || this.resolveUrl(t[`highlight_${i}_link`]);
       (s || n) && e.push({ title: s, icon: n, link: r });
     }
@@ -296,16 +314,16 @@ const x = class x extends _ {
   }
   renderHighlights(t) {
     const e = this.panelHighlights(t);
-    return e.length ? o`
+    return e.length ? a`
       <div class="sc-highlights-wrapper">
         <ul class="sc-highlights" @wheel=${this.onHighlightsWheel}>
           ${b(
       e,
       (i) => `${i.title}-${i.icon}`,
-      (i, s) => o`
+      (i, s) => a`
               <li class="sc-highlight" style="--transition-delay:${0.05 + s * 0.1}s">
-                ${i.link ? o`<a class="stretched-link" href=${i.link} aria-label=${i.title ?? ""}></a>` : c}
-                ${i.icon ? o`<span
+                ${i.link ? a`<a class="stretched-link" href=${i.link} aria-label=${i.title ?? ""}></a>` : c}
+                ${i.icon ? a`<span
                       class="icon-box"
                       style=${`--sc-icon-url:url('${i.icon}')`}
                       role="img"
@@ -320,10 +338,10 @@ const x = class x extends _ {
     ` : c;
   }
   renderMedia(t) {
-    const e = this.resolveImage(t.main_image);
+    const e = this.resolveMainImage(t);
     if (!e) return c;
     const s = this.isHoverActive ? this.resolveImage(t.main_image_hover) : "", n = !!s;
-    return o`
+    return a`
       <div class="sc-media">
         <div class="media-card">
           <img
@@ -332,13 +350,15 @@ const x = class x extends _ {
             alt=${this.panelTitle(t)}
             loading="lazy"
             decoding="async"
+            @error=${this.onImageError}
           />
-          ${n ? o`<img
+          ${n ? a`<img
                 class="hovered"
                 src=${s}
                 alt=${this.panelTitle(t)}
                 loading="lazy"
                 decoding="async"
+                @error=${this.onHoverImageError}
               />` : c}
         </div>
       </div>
@@ -346,21 +366,21 @@ const x = class x extends _ {
   }
   renderPanel(t, e) {
     const i = this.isHoverActive, s = this.resolveImage(t.bg_image), n = i ? this.resolveImage(t.bg_image_hover) : "", r = this.t(t.bg_color) || "#1F2937";
-    return o`
+    return a`
       <div
         class="sc-panel ${g({ "has-bg": !!s, "is-active": e })}"
         style="${this.panelStyle()} background-color: ${r};"
       >
-        ${s ? o`<figure class="sc-bg">
-              <img src=${s} alt="" loading="lazy" decoding="async" />
+        ${s ? a`<figure class="sc-bg">
+              <img src=${s} alt="" loading="lazy" decoding="async" @error=${this.onBgImageError} />
             </figure>` : c}
-        ${n ? o`<figure class="sc-bg-hover">
-              <img src=${n} alt="" loading="lazy" decoding="async" />
+        ${n ? a`<figure class="sc-bg-hover">
+              <img src=${n} alt="" loading="lazy" decoding="async" @error=${this.onBgImageError} />
             </figure>` : c}
-        ${s || n ? o`<div class="sc-overlay"></div>` : c}
+        ${s || n ? a`<div class="sc-overlay"></div>` : c}
 
         <div class="sc-content">
-          ${this.t(t.subheading) ? o`<div class="sc-subheading">${this.t(t.subheading)}</div>` : c}
+          ${this.t(t.subheading) ? a`<div class="sc-subheading">${this.t(t.subheading)}</div>` : c}
           ${this.panelTitle(t) ? this.renderTitle(t) : c}
           ${this.renderButton(t, "sc-btn-mobile")}
         </div>
@@ -374,7 +394,7 @@ const x = class x extends _ {
     const t = this.panels;
     if (!t.length) return c;
     const e = this.settings, i = f(e.show_arrows, !0) && t.length > this.perView, s = f(e.show_dots, !0) && t.length > this.perView, n = Math.max(0, t.length - this.perView);
-    return o`
+    return a`
       <div
         class="sc-section ${g({ "sc-no-hover": !this.isHoverActive })}"
         style=${this.sectionStyle()}
@@ -391,12 +411,12 @@ const x = class x extends _ {
           >
             ${b(
       t,
-      (r) => this.panelTitle(r) + this.t(r.main_image),
-      (r, a) => this.renderPanel(r, a >= this.index && a < this.index + this.perView)
+      (r, o) => `${this.panelTitle(r)}-${this.resolveImage(r.main_image)}-${o}`,
+      (r, o) => this.renderPanel(r, o >= this.index && o < this.index + this.perView)
     )}
           </div>
 
-          ${i ? o`
+          ${i ? a`
                 <div class="sc-controls ${g({ "is-rtl": this.isRTL })}">
                   <button
                     type="button"
@@ -437,12 +457,12 @@ const x = class x extends _ {
                 </div>
               ` : c}
 
-          ${s ? o`
+          ${s ? a`
                 <div class="sc-dots">
                   ${b(
-      Array.from({ length: n + 1 }, (r, a) => a),
+      Array.from({ length: n + 1 }, (r, o) => o),
       (r) => r,
-      (r) => o`
+      (r) => a`
                       <button
                         type="button"
                         class="sc-dot ${g({ "is-active": r === this.index })}"
@@ -460,7 +480,7 @@ const x = class x extends _ {
     `;
   }
 };
-x.styles = S`
+x.styles = z`
     :host {
       display: block;
       --sc-text: #ffffff;
@@ -1001,16 +1021,16 @@ x.styles = S`
   `;
 let h = x;
 m([
-  z({ type: Object })
+  L({ type: Object })
 ], h.prototype, "config");
 m([
-  v()
+  w()
 ], h.prototype, "index");
 m([
-  v()
+  w()
 ], h.prototype, "perView");
 m([
-  v()
+  w()
 ], h.prototype, "dragOffset");
 typeof h < "u" && h.registerSallaComponent("salla-special-categories");
 export {

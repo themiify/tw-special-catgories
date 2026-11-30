@@ -6,6 +6,8 @@ import type { HighlightConfig, LocalizedValue, PanelConfig, SpecialCategoriesCon
 import { MAX_HIGHLIGHTS } from "./types";
 
 const DESKTOP_BREAKPOINT = 768;
+const DEFAULT_FALLBACK_IMAGE = "https://cdn.salla.network/images/themes/default/placeholder.jpg";
+const SVG_FALLBACK_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500' fill='%23f3f4f6'%3E%3Crect width='400' height='500' fill='%23f3f4f6'/%3E%3Cpath d='M160 210a40 40 0 1 0 80 0 40 40 0 1 0-80 0zm-50 170h180l-55-73-35 44-25-31-65 60z' fill='%239ca3af'/%3E%3C/svg%3E";
 
 function toBoolean(val: unknown, defaultValue = false): boolean {
   if (val === undefined || val === null || val === "") return defaultValue;
@@ -608,7 +610,12 @@ export default class SpecialCategories extends LitElement {
     if (!Array.isArray(raw)) return [];
     return raw.filter(
       (panel) =>
-        Boolean(this.panelTitle(panel) || panel?.category?.length || this.resolveImage(panel.main_image))
+        Boolean(
+          this.panelTitle(panel) ||
+          panel?.category?.length ||
+          this.resolveImage(panel.main_image) ||
+          this.t(panel.button_text)
+        )
     );
   }
 
@@ -942,6 +949,46 @@ export default class SpecialCategories extends LitElement {
     return "";
   }
 
+  private resolveMainImage(panel: PanelConfig): string {
+    return (
+      this.resolveImage(panel.main_image) ||
+      this.resolveImage(panel.category?.[0]?.image) ||
+      this.resolveImage(panel.category?.[0]?.icon) ||
+      DEFAULT_FALLBACK_IMAGE
+    );
+  }
+
+  private onImageError = (event: Event): void => {
+    const img = event.currentTarget as HTMLImageElement;
+    if (!img) return;
+    if (img.src !== DEFAULT_FALLBACK_IMAGE && !img.src.startsWith("data:image/svg")) {
+      img.src = DEFAULT_FALLBACK_IMAGE;
+    } else if (img.src !== SVG_FALLBACK_IMAGE) {
+      img.src = SVG_FALLBACK_IMAGE;
+    }
+  };
+
+  private onHoverImageError = (event: Event): void => {
+    const img = event.currentTarget as HTMLImageElement;
+    if (!img) return;
+    img.style.display = "none";
+    const baseImg = img.previousElementSibling as HTMLElement | null;
+    if (baseImg) {
+      baseImg.classList.remove("has-pair");
+    }
+  };
+
+  private onBgImageError = (event: Event): void => {
+    const img = event.currentTarget as HTMLImageElement;
+    if (!img) return;
+    const figure = img.closest("figure");
+    if (figure) {
+      figure.style.display = "none";
+    } else {
+      img.style.display = "none";
+    }
+  };
+
   /** Resolve a panel link: explicit button_url or button_link wins, otherwise category. */
   private panelLink(panel: PanelConfig): string {
     const explicit = this.resolveUrl(panel.button_url) || this.resolveUrl(panel.button_link);
@@ -1033,7 +1080,7 @@ export default class SpecialCategories extends LitElement {
   }
 
   private renderMedia(panel: PanelConfig) {
-    const mainImage = this.resolveImage(panel.main_image);
+    const mainImage = this.resolveMainImage(panel);
     if (!mainImage) return nothing;
     const hoverEnabled = this.isHoverActive;
     const hoverImage = hoverEnabled ? this.resolveImage(panel.main_image_hover) : "";
@@ -1048,6 +1095,7 @@ export default class SpecialCategories extends LitElement {
             alt=${this.panelTitle(panel)}
             loading="lazy"
             decoding="async"
+            @error=${this.onImageError}
           />
           ${hasPair
             ? html`<img
@@ -1056,6 +1104,7 @@ export default class SpecialCategories extends LitElement {
                 alt=${this.panelTitle(panel)}
                 loading="lazy"
                 decoding="async"
+                @error=${this.onHoverImageError}
               />`
             : nothing}
         </div>
@@ -1076,12 +1125,12 @@ export default class SpecialCategories extends LitElement {
       >
         ${bgImage
           ? html`<figure class="sc-bg">
-              <img src=${bgImage} alt="" loading="lazy" decoding="async" />
+              <img src=${bgImage} alt="" loading="lazy" decoding="async" @error=${this.onBgImageError} />
             </figure>`
           : nothing}
         ${bgImageHover
           ? html`<figure class="sc-bg-hover">
-              <img src=${bgImageHover} alt="" loading="lazy" decoding="async" />
+              <img src=${bgImageHover} alt="" loading="lazy" decoding="async" @error=${this.onBgImageError} />
             </figure>`
           : nothing}
         ${(bgImage || bgImageHover)
@@ -1128,7 +1177,7 @@ export default class SpecialCategories extends LitElement {
           >
             ${repeat(
               panels,
-              (panel) => this.panelTitle(panel) + this.t(panel.main_image),
+              (panel, i) => `${this.panelTitle(panel)}-${this.resolveImage(panel.main_image)}-${i}`,
               (panel, i) =>
                 this.renderPanel(panel, i >= this.index && i < this.index + this.perView)
             )}
