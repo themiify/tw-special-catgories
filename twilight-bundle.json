@@ -2257,8 +2257,9 @@
             "path": "templates.special-categories",
             "category_id": "814202285",
             "primary_color": "",
-            "thumbnail": "templates-thumbs/special-categories.png",
-            "is_default": true
+            "thumbnail": "https://cdn.assets.salla.network/previews/n1drio5yimvt/assets/10bb23df751c5f0e320351e157ca9b1b3809eea1d002129262f2c2a566b64d47/templates-thumbs/special-categories.png",
+            "is_default": true,
+            "public_preview_url": "https://salla.design/preview/s/n1drio5yimvt/special-categories"
         }
     ]
 }

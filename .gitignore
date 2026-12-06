@@ -39,3 +39,4 @@ Thumbs.db
 # Vite / Twilight temporary files
 .vite/
 .temp/
+.salla-preview.json
