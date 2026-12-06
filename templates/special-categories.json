@@ -20,24 +20,19 @@
                     "multichoice": false,
                     "selected": [
                         {
-                            "label": "عرض جميع الأشكال معاً (All Layouts)",
-                            "key": "all",
-                            "value": "all"
+                            "label": "اللوحات التفاعلية الكلاسيكية (Panels)",
+                            "key": "panels",
+                            "value": "panels"
                         }
                     ],
                     "value": [
                         {
-                            "label": "عرض جميع الأشكال معاً (All Layouts)",
-                            "key": "all",
-                            "value": "all"
+                            "label": "اللوحات التفاعلية الكلاسيكية (Panels)",
+                            "key": "panels",
+                            "value": "panels"
                         }
                     ],
                     "options": [
-                        {
-                            "label": "عرض جميع الأشكال معاً (All Layouts)",
-                            "key": "all",
-                            "value": "all"
-                        },
                         {
                             "label": "اللوحات التفاعلية الكلاسيكية (Panels)",
                             "key": "panels",

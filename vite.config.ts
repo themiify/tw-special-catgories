@@ -37,7 +37,7 @@ function buildDemoSeedScript(): string {
         `localStorage.removeItem('salla::salla_demo_custom_js');`,
         `if (window.twilightDemoOptions) { window.twilightDemoOptions.js = ''; }`,
         `const cached = localStorage.getItem('form-builder::data_${component.name}');`,
-        `if (!cached || cached.includes('1637672648') || cached.includes('"bento"') || cached.includes('"cards"') || cached.includes('"stories"') || cached.includes('"tabs"')) {`,
+        `if (!cached || cached.includes('1637672648') || cached.includes('"bento"') || cached.includes('"cards"') || cached.includes('"stories"') || cached.includes('"tabs"') || cached.includes('"all"')) {`,
         `localStorage.setItem('form-builder::data_${component.name}', ${JSON.stringify(json)});`,
         `}`,
         `} catch (e) {}`,

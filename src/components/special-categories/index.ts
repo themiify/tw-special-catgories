@@ -1955,13 +1955,13 @@ export default class SpecialCategories extends LitElement {
 
   private get layoutStyle(): LayoutStyle {
     const raw = this.settings.layout_style;
-    let val = "all";
+    let val = "panels";
     if (typeof raw === "string") {
       val = raw.trim();
     } else if (Array.isArray(raw) && raw[0] && typeof raw[0] === "object") {
-      val = String((raw[0] as { value?: unknown }).value || "all").trim();
+      val = String((raw[0] as { value?: unknown }).value || "panels").trim();
     } else if (raw && typeof raw === "object") {
-      val = String((raw as { value?: unknown }).value || "all").trim();
+      val = String((raw as { value?: unknown }).value || "panels").trim();
     }
     if (
       val === "all" ||
@@ -1973,7 +1973,7 @@ export default class SpecialCategories extends LitElement {
     ) {
       return val;
     }
-    return "all";
+    return "panels";
   }
 
   private renderBgLayers(panel: PanelConfig) {

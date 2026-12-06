@@ -392,8 +392,8 @@ const k = class k extends _ {
   }
   get layoutStyle() {
     const e = this.settings.layout_style;
-    let t = "all";
-    return typeof e == "string" ? t = e.trim() : Array.isArray(e) && e[0] && typeof e[0] == "object" ? t = String(e[0].value || "all").trim() : e && typeof e == "object" && (t = String(e.value || "all").trim()), t === "all" || t === "panels" || t === "magazine" || t === "accordion" || t === "spotlight" || t === "carousel3d" ? t : "all";
+    let t = "panels";
+    return typeof e == "string" ? t = e.trim() : Array.isArray(e) && e[0] && typeof e[0] == "object" ? t = String(e[0].value || "panels").trim() : e && typeof e == "object" && (t = String(e.value || "panels").trim()), t === "all" || t === "panels" || t === "magazine" || t === "accordion" || t === "spotlight" || t === "carousel3d" ? t : "panels";
   }
   renderBgLayers(e) {
     const t = this.isHoverActive, i = this.resolveImage(e.bg_image), s = t ? this.resolveImage(e.bg_image_hover) : "";
