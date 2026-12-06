@@ -1067,6 +1067,89 @@
                     ]
                 },
                 {
+                    "id": "display_mode",
+                    "icon": "sicon-layout-grid",
+                    "type": "items",
+                    "format": "dropdown-list",
+                    "source": "Manual",
+                    "label": "طريقة العرض",
+                    "required": false,
+                    "searchable": false,
+                    "multichoice": false,
+                    "selected": [
+                        {
+                            "label": "سلايدر (Slider)",
+                            "key": "slider",
+                            "value": "slider"
+                        }
+                    ],
+                    "value": [
+                        {
+                            "label": "سلايدر (Slider)",
+                            "key": "slider",
+                            "value": "slider"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "label": "سلايدر (Slider)",
+                            "key": "slider",
+                            "value": "slider"
+                        },
+                        {
+                            "label": "شبكة (Grid)",
+                            "key": "grid",
+                            "value": "grid"
+                        }
+                    ]
+                },
+                {
+                    "id": "columns",
+                    "icon": "sicon-calculator",
+                    "type": "number",
+                    "format": "slider",
+                    "inputType": "range",
+                    "label": "عدد العناصر الظاهرة على الشاشات الكبيرة",
+                    "required": false,
+                    "minimum": 3,
+                    "maximum": 8,
+                    "step": 1,
+                    "value": 4
+                },
+                {
+                    "id": "slide_speed",
+                    "icon": "sicon-clock",
+                    "type": "number",
+                    "format": "units",
+                    "unit": "ms",
+                    "step": 100,
+                    "minimum": 200,
+                    "maximum": 3000,
+                    "label": "سرعة حركة السلايدر (Speed)",
+                    "required": false,
+                    "value": 1000
+                },
+                {
+                    "id": "show_arrows",
+                    "icon": "sicon-check-circle",
+                    "type": "boolean",
+                    "format": "switch",
+                    "label": "إظهار أسهم التنقل (في السلايدر)",
+                    "required": false,
+                    "selected": true,
+                    "value": true
+                },
+                {
+                    "id": "autoplay",
+                    "icon": "sicon-play",
+                    "type": "boolean",
+                    "format": "switch",
+                    "label": "تشغيل تلقائي للسلايدر",
+                    "required": false,
+                    "selected": false,
+                    "value": false
+                },
+                {
                     "id": "shape",
                     "icon": "sicon-layout-grid",
                     "type": "items",

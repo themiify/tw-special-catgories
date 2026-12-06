@@ -1,136 +1,267 @@
-import { LitElement as T, css as j, nothing as c, html as a } from "lit";
-import { property as B } from "lit/decorators.js";
-import { classMap as u } from "lit/directives/class-map.js";
-import { repeat as E } from "lit/directives/repeat.js";
-import { p as M, a as n, r as f, b as v, D as U, i as I, t as Y, h as F } from "./twilight-helpers-C39DaUpP.js";
-var R = Object.defineProperty, X = (b, t, e, r) => {
-  for (var s = void 0, o = b.length - 1, l; o >= 0; o--)
-    (l = b[o]) && (s = l(t, e, s) || s);
-  return s && R(t, e, s), s;
+import { LitElement as L, css as P, nothing as d, html as a } from "lit";
+import { property as T, state as b } from "lit/decorators.js";
+import { classMap as x } from "lit/directives/class-map.js";
+import { repeat as I } from "lit/directives/repeat.js";
+import { i as D, p as Y, a as h, r as w, t as y, b as z, D as X, h as E } from "./twilight-helpers-C39DaUpP.js";
+var O = Object.defineProperty, p = ($, e, t, i) => {
+  for (var s = void 0, r = $.length - 1, n; r >= 0; r--)
+    (n = $[r]) && (s = n(e, t, s) || s);
+  return s && O(e, t, s), s;
 };
-const m = class m extends T {
+const k = class k extends L {
   constructor() {
-    super(...arguments), this.onSettingsChanged = () => {
-      this.requestUpdate();
+    super(...arguments), this.slideIndex = 0, this.perView = 4, this.dragOffset = 0, this.isDragging = !1, this.mediaMobile = null, this.mediaDesktop = null, this.autoplayId = null, this.pointerStartX = 0, this.pointerStartY = 0, this.isHorizontalDrag = !1, this.didDrag = !1, this.wheelLock = !1, this.onSettingsChanged = () => {
+      this.syncPerView(), this.setupAutoplay(), this.requestUpdate();
+    }, this.syncPerView = () => {
+      var r, n;
+      const e = Math.min(8, Math.max(3, Number(this.settings.columns) || 4)), t = this.items.length || e;
+      let i = 3;
+      (r = this.mediaDesktop) != null && r.matches ? i = Math.min(e, t) : (n = this.mediaMobile) != null && n.matches ? i = Math.min(4, t) : i = Math.min(3, t), this.perView = Math.max(1, i);
+      const s = Math.max(0, t - this.perView);
+      this.slideIndex > s && (this.slideIndex = s);
+    }, this.prevSlide = () => {
+      this.slideIndex = Math.max(0, this.slideIndex - 1);
+    }, this.nextSlide = () => {
+      const e = Math.max(0, this.items.length - this.perView);
+      this.slideIndex = Math.min(e, this.slideIndex + 1);
+    }, this.onPointerDown = (e) => {
+      e.pointerType === "mouse" && e.button !== 0 || (this.isDragging = !0, this.isHorizontalDrag = !1, this.didDrag = !1, this.pointerStartX = e.clientX, this.pointerStartY = e.clientY, this.dragOffset = 0);
+    }, this.onPointerMove = (e) => {
+      if (!this.isDragging) return;
+      const t = e.clientX - this.pointerStartX, i = e.clientY - this.pointerStartY;
+      !this.isHorizontalDrag && Math.abs(t) > 6 && Math.abs(t) > Math.abs(i) && (this.isHorizontalDrag = !0, this.didDrag = !0), this.isHorizontalDrag && (this.dragOffset = t);
+    }, this.onPointerUp = () => {
+      if (this.isDragging) {
+        if (this.isDragging = !1, this.isHorizontalDrag) {
+          const i = D() ? this.dragOffset : -this.dragOffset;
+          i > 40 ? this.nextSlide() : i < -40 && this.prevSlide();
+        }
+        this.dragOffset = 0, this.isHorizontalDrag = !1, setTimeout(() => {
+          this.didDrag = !1;
+        }, 50);
+      }
+    }, this.onTrackWheel = (e) => {
+      if (Math.max(0, this.items.length - this.perView) <= 0) return;
+      const i = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      Math.abs(i) < 8 || (e.preventDefault(), !this.wheelLock && (this.wheelLock = !0, i > 0 ? this.nextSlide() : this.prevSlide(), setTimeout(() => {
+        this.wheelLock = !1;
+      }, 360)));
     };
   }
   connectedCallback() {
-    super.connectedCallback(), document.addEventListener("formbuilder-settings-changed", this.onSettingsChanged);
+    super.connectedCallback(), this.mediaMobile = window.matchMedia("(min-width: 640px)"), this.mediaDesktop = window.matchMedia("(min-width: 1024px)"), this.syncPerView(), this.mediaMobile.addEventListener("change", this.syncPerView), this.mediaDesktop.addEventListener("change", this.syncPerView), document.addEventListener("formbuilder-settings-changed", this.onSettingsChanged), this.setupAutoplay();
   }
   disconnectedCallback() {
-    document.removeEventListener("formbuilder-settings-changed", this.onSettingsChanged), super.disconnectedCallback();
+    var e, t;
+    (e = this.mediaMobile) == null || e.removeEventListener("change", this.syncPerView), (t = this.mediaDesktop) == null || t.removeEventListener("change", this.syncPerView), document.removeEventListener("formbuilder-settings-changed", this.onSettingsChanged), this.stopAutoplay(), super.disconnectedCallback();
   }
   get settings() {
-    return M(this.config, "category-stories");
+    return Y(this.config, "category-stories");
   }
   get items() {
-    const t = this.settings.items;
-    return Array.isArray(t) ? t.filter(
-      (e) => {
-        var r, s;
-        return !!(n(e.title) || (s = (r = e.category) == null ? void 0 : r[0]) != null && s.label || f(e.image));
+    const e = this.settings.items;
+    return Array.isArray(e) ? e.filter(
+      (t) => {
+        var i, s;
+        return !!(h(t.title) || (s = (i = t.category) == null ? void 0 : i[0]) != null && s.label || w(t.image));
       }
     ) : [];
   }
+  get displayMode() {
+    var i;
+    const e = this.settings.display_mode;
+    let t = "slider";
+    return typeof e == "string" ? t = e.trim() : Array.isArray(e) && ((i = e[0]) != null && i.value) && (t = String(e[0].value).trim()), t === "grid" ? "grid" : "slider";
+  }
   get shapeValue() {
-    var e;
-    const t = this.settings.shape;
-    return typeof t == "string" ? t : Array.isArray(t) && ((e = t[0]) != null && e.value) ? String(t[0].value) : "circle";
+    var t;
+    const e = this.settings.shape;
+    return typeof e == "string" ? e : Array.isArray(e) && ((t = e[0]) != null && t.value) ? String(e[0].value) : "circle";
   }
-  itemLink(t) {
+  setupAutoplay() {
+    if (this.stopAutoplay(), this.displayMode !== "slider" || !y(this.settings.autoplay, !1)) return;
+    const e = Math.max(300, Number(this.settings.slide_speed) || 1e3);
+    this.autoplayId = window.setInterval(() => {
+      const t = Math.max(0, this.items.length - this.perView);
+      t <= 0 || (this.slideIndex = this.slideIndex >= t ? 0 : this.slideIndex + 1);
+    }, e + 2200);
+  }
+  stopAutoplay() {
+    this.autoplayId !== null && (clearInterval(this.autoplayId), this.autoplayId = null);
+  }
+  itemLink(e) {
     var s;
-    const e = v(t.url);
-    if (e) return e;
-    const r = (s = t.category) == null ? void 0 : s[0];
-    return r != null && r.value ? `/categories/${r.value}` : "#";
+    const t = z(e.url);
+    if (t) return t;
+    const i = (s = e.category) == null ? void 0 : s[0];
+    return i != null && i.value ? `/categories/${i.value}` : "#";
   }
-  itemTitle(t) {
-    var e, r;
-    return n(t.title) || ((r = (e = t.category) == null ? void 0 : e[0]) == null ? void 0 : r.label) || "";
+  itemTitle(e) {
+    var t, i;
+    return h(e.title) || ((i = (t = e.category) == null ? void 0 : t[0]) == null ? void 0 : i.label) || "";
   }
-  itemImage(t) {
-    var e, r;
-    return f(t.image) || f((r = (e = t.category) == null ? void 0 : e[0]) == null ? void 0 : r.image) || U;
+  itemImage(e) {
+    var t, i;
+    return w(e.image) || w((i = (t = e.category) == null ? void 0 : t[0]) == null ? void 0 : i.image) || X;
+  }
+  renderStoryCard(e, t, i, s) {
+    const r = this.itemTitle(e), n = this.itemImage(e), g = h(e.badge), v = h(e.badge_bg) || "#111827", m = h(e.badge_text) || "#ffffff";
+    return a`
+      <a
+        class="cs-item"
+        href=${this.itemLink(e)}
+        draggable="false"
+        style="--cs-delay:${t * 55}ms"
+        @click=${(f) => {
+      this.didDrag && f.preventDefault();
+    }}
+      >
+        <div
+          class="cs-ring ${x({
+      "has-ring": s,
+      "is-rounded": i
+    })}"
+        >
+          <div class="cs-avatar">
+            <img
+              src=${n}
+              alt=${r}
+              loading="lazy"
+              decoding="async"
+              @error=${E}
+            />
+          </div>
+          ${g ? a`<span class="cs-badge" style="background:${v};color:${m};"
+                >${g}</span
+              >` : d}
+        </div>
+        ${r ? a`<span class="cs-label">${r}</span>` : d}
+      </a>
+    `;
   }
   render() {
-    const t = this.items;
-    if (!t.length) return c;
-    const e = this.settings, r = I(), s = n(e.section_title), o = n(e.section_subtitle), l = n(e.view_all_text), x = v(e.view_all_url) || "/categories", w = this.shapeValue === "rounded", y = Y(e.show_ring, !0), $ = Math.min(140, Math.max(68, Number(e.item_size) || 108)), k = Number(e.padding_top ?? 32), z = Number(e.padding_bottom ?? 32), _ = [
-      `--cs-bg: ${e.section_bg || "#ffffff"}`,
-      `--cs-text: ${e.text_color || "#111827"}`,
-      `--cs-ring-1: ${e.ring_color || "#111827"}`,
-      `--cs-ring-2: ${e.ring_color_2 || "#C9A227"}`,
-      `--cs-size: ${$}px`,
-      `padding-block-start: ${k}px`,
-      `padding-block-end: ${z}px`
+    const e = this.items;
+    if (!e.length) return d;
+    const t = this.settings, i = D(), s = this.displayMode, r = h(t.section_title), n = h(t.section_subtitle), g = h(t.view_all_text), v = z(t.view_all_url) || "/categories", m = this.shapeValue === "rounded", f = y(t.show_ring, !0), _ = Math.min(140, Math.max(68, Number(t.item_size) || 114)), S = Math.min(8, Math.max(3, Number(t.columns) || 4)), A = Math.max(200, Number(t.slide_speed) || 1e3), u = Math.max(0, e.length - this.perView), M = s === "slider" && y(t.show_arrows, !0) && u > 0, V = i ? 1 : -1, C = [
+      `--cs-bg: ${t.section_bg || "#ffffff"}`,
+      `--cs-text: ${t.text_color || "#111827"}`,
+      `--cs-ring-1: ${t.ring_color || "#111827"}`,
+      `--cs-ring-2: ${t.ring_color_2 || "#C9A227"}`,
+      `--cs-size: ${_}px`,
+      `--cs-cols: ${S}`,
+      `--cs-per-view: ${this.perView}`,
+      `--cs-speed: ${A}ms`,
+      `padding-block-start: ${Number(t.padding_top ?? 32)}px`,
+      `padding-block-end: ${Number(t.padding_bottom ?? 32)}px`
     ].join(";");
     return a`
-      <section class="cs-section" dir=${r ? "rtl" : "ltr"} style=${_}>
+      <section class="cs-section" dir=${i ? "rtl" : "ltr"} style=${C}>
         <div class="cs-container">
-          ${s || o || l ? a`
+          ${r || n || g || M ? a`
                 <div class="cs-header">
                   <div>
-                    ${s ? a`<h2 class="cs-title">${s}</h2>` : c}
-                    ${o ? a`<p class="cs-subtitle">${o}</p>` : c}
+                    ${r ? a`<h2 class="cs-title">${r}</h2>` : d}
+                    ${n ? a`<p class="cs-subtitle">${n}</p>` : d}
                   </div>
-                  ${l ? a`<a class="cs-view-all" href=${x}>
-                        <span>${l}</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d=${r ? "M15 19l-7-7 7-7" : "M9 5l7 7-7 7"}
-                          />
-                        </svg>
-                      </a>` : c}
+                  <div class="cs-header-actions">
+                    ${M ? a`
+                          <div class="cs-arrows">
+                            <button
+                              type="button"
+                              class="cs-arrow"
+                              aria-label="Previous"
+                              ?disabled=${this.slideIndex <= 0}
+                              @click=${this.prevSlide}
+                            >
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d=${i ? "M9 5l7 7-7 7" : "M15 19l-7-7 7-7"}
+                                />
+                              </svg>
+                            </button>
+                            <button
+                              type="button"
+                              class="cs-arrow"
+                              aria-label="Next"
+                              ?disabled=${this.slideIndex >= u}
+                              @click=${this.nextSlide}
+                            >
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d=${i ? "M15 19l-7-7 7-7" : "M9 5l7 7-7 7"}
+                                />
+                              </svg>
+                            </button>
+                          </div>
+                        ` : d}
+                    ${g ? a`<a class="cs-view-all" href=${v}>
+                          <span>${g}</span>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d=${i ? "M15 19l-7-7 7-7" : "M9 5l7 7-7 7"}
+                            />
+                          </svg>
+                        </a>` : d}
+                  </div>
                 </div>
-              ` : c}
+              ` : d}
 
-          <div class="cs-track ${u({ "is-centered": t.length <= 7 })}">
-            ${E(
-      t,
-      (i, g) => `${this.itemTitle(i)}-${g}`,
-      (i, g) => {
-        const p = this.itemTitle(i), A = this.itemImage(i), h = n(i.badge), C = n(i.badge_bg) || "#111827", L = n(i.badge_text) || "#ffffff";
-        return a`
-                  <a
-                    class="cs-item"
-                    href=${this.itemLink(i)}
-                    style="--cs-delay:${g * 55}ms"
-                  >
-                    <div
-                      class="cs-ring ${u({
-          "has-ring": y,
-          "is-rounded": w
-        })}"
-                    >
-                      <div class="cs-avatar">
-                        <img
-                          src=${A}
-                          alt=${p}
-                          loading="lazy"
-                          decoding="async"
-                          @error=${F}
-                        />
-                      </div>
-                      ${h ? a`<span
-                            class="cs-badge"
-                            style="background:${C};color:${L};"
-                            >${h}</span
-                          >` : c}
-                    </div>
-                    ${p ? a`<span class="cs-label">${p}</span>` : c}
-                  </a>
-                `;
-      }
+          ${s === "grid" ? a`
+                <div class="cs-grid">
+                  ${I(
+      e,
+      (l, o) => `${this.itemTitle(l)}-${o}`,
+      (l, o) => this.renderStoryCard(l, o, m, f)
     )}
-          </div>
+                </div>
+              ` : a`
+                <div
+                  class="cs-viewport ${x({ "is-dragging": this.isDragging })}"
+                  @pointerdown=${this.onPointerDown}
+                  @pointermove=${this.onPointerMove}
+                  @pointerup=${this.onPointerUp}
+                  @pointercancel=${this.onPointerUp}
+                  @wheel=${this.onTrackWheel}
+                  @dragstart=${(l) => l.preventDefault()}
+                >
+                  <div
+                    class="cs-slider-track"
+                    style="transform: translate3d(calc(${V * this.slideIndex} * ((100% + 14px) / ${this.perView}) + ${this.dragOffset}px), 0, 0);"
+                  >
+                    ${I(
+      e,
+      (l, o) => `${this.itemTitle(l)}-${o}`,
+      (l, o) => this.renderStoryCard(l, o, m, f)
+    )}
+                  </div>
+                </div>
+                ${u > 0 ? a`
+                      <div class="cs-dots">
+                        ${Array.from({ length: u + 1 }, (l, o) => a`
+                          <button
+                            type="button"
+                            class="cs-dot ${x({ "is-active": o === this.slideIndex })}"
+                            aria-label="Slide ${o + 1}"
+                            @click=${() => {
+      this.slideIndex = o;
+    }}
+                          ></button>
+                        `)}
+                      </div>
+                    ` : d}
+              `}
         </div>
       </section>
     `;
   }
 };
-m.styles = j`
+k.styles = P`
     :host {
       display: block;
       font-family: inherit;
@@ -156,7 +287,13 @@ m.styles = j`
     .cs-section {
       background: var(--cs-bg, #ffffff);
       color: var(--cs-text, #111827);
-      padding-inline: 1rem;
+      padding-inline: 0.85rem;
+    }
+
+    @media (min-width: 768px) {
+      .cs-section {
+        padding-inline: 1.25rem;
+      }
     }
 
     .cs-container {
@@ -165,11 +302,27 @@ m.styles = j`
     }
 
     .cs-header {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 1.75rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: center;
+      gap: 0.65rem 1rem;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    @media (min-width: 560px) {
+      .cs-header {
+        grid-template-columns: 1fr auto;
+        align-items: end;
+      }
+    }
+
+    .cs-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-shrink: 0;
     }
 
     .cs-title {
@@ -182,23 +335,23 @@ m.styles = j`
 
     .cs-subtitle {
       margin: 0.3rem 0 0;
-      font-size: 0.92rem;
-      opacity: 0.68;
+      font-size: 0.9rem;
+      opacity: 0.66;
     }
 
     .cs-view-all {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 700;
       color: var(--cs-text, #111827);
       text-decoration: none;
       white-space: nowrap;
-      padding: 0.45rem 0.95rem;
+      padding: 0.45rem 1rem;
       border-radius: 9999px;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
     }
 
     .cs-view-all svg {
@@ -221,37 +374,104 @@ m.styles = j`
       transform: translateX(3px);
     }
 
-    .cs-track {
-      display: flex;
-      align-items: flex-start;
-      gap: clamp(1rem, 2.2vw, 1.85rem);
-      overflow-x: auto;
-      scroll-snap-type: x proximity;
-      scroll-behavior: smooth;
-      padding: 0.75rem 0.25rem 0.85rem;
-      scrollbar-width: none;
+    .cs-arrows {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
     }
 
-    .cs-track::-webkit-scrollbar {
-      display: none;
+    .cs-arrow {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: transparent;
+      color: var(--cs-text, #111827);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, opacity 0.3s ease;
+    }
+
+    .cs-arrow:hover:not(:disabled) {
+      background: var(--cs-text, #111827);
+      color: var(--cs-bg, #ffffff);
+      border-color: transparent;
+    }
+
+    .cs-arrow:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .cs-arrow svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Slider mode */
+    .cs-viewport {
+      overflow: hidden;
+      padding-block: 0.75rem 0.9rem;
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+      width: min(100%, calc(var(--cs-per-view, 4) * (var(--cs-size, 114px) + 52px)));
+      margin-inline: auto;
+    }
+
+    .cs-viewport.is-dragging {
+      cursor: grabbing;
+    }
+
+    .cs-slider-track {
+      display: grid;
+      grid-auto-flow: column;
+      gap: 14px;
+      grid-auto-columns: calc((100% - (var(--cs-per-view, 4) - 1) * 14px) / var(--cs-per-view, 4));
+      transition: transform var(--cs-speed, 1000ms) cubic-bezier(0.45, 0, 0.55, 1);
+      will-change: transform;
+    }
+
+    .cs-viewport.is-dragging .cs-slider-track {
+      transition: none;
+    }
+
+    .cs-slider-track .cs-item {
+      padding-inline: 0;
+    }
+
+    /* Grid mode */
+    .cs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem 0.45rem;
+      padding-block: 0.4rem 0.65rem;
+      margin-inline: auto;
+    }
+
+    @media (min-width: 640px) {
+      .cs-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.15rem 0.75rem;
+      }
     }
 
     @media (min-width: 1024px) {
-      .cs-track.is-centered {
-        justify-content: center;
+      .cs-grid {
+        grid-template-columns: repeat(var(--cs-cols, 4), 1fr);
+        width: min(100%, calc(var(--cs-cols, 4) * (var(--cs-size, 114px) + 32px)));
+        gap: 1.25rem 0.85rem;
       }
     }
 
     .cs-item {
-      flex: 0 0 auto;
-      width: calc(var(--cs-size, 108px) + 22px);
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       text-decoration: none;
       color: inherit;
-      scroll-snap-align: start;
       position: relative;
       cursor: pointer;
       animation: csFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -259,8 +479,9 @@ m.styles = j`
     }
 
     .cs-ring {
-      width: var(--cs-size, 108px);
-      height: var(--cs-size, 108px);
+      width: 82px;
+      height: 82px;
+      flex: 0 0 auto;
       padding: 3px;
       border-radius: 9999px;
       background: rgba(0, 0, 0, 0.08);
@@ -268,12 +489,32 @@ m.styles = j`
       position: relative;
     }
 
+    @media (min-width: 420px) {
+      .cs-ring {
+        width: 92px;
+        height: 92px;
+      }
+    }
+
+    @media (min-width: 640px) {
+      .cs-ring {
+        width: var(--cs-size, 114px);
+        height: var(--cs-size, 114px);
+        padding: 3.5px;
+      }
+    }
+
     .cs-ring.has-ring {
-      background: conic-gradient(from 140deg, var(--cs-ring-1, #111827), var(--cs-ring-2, #c9a227), var(--cs-ring-1, #111827));
+      background: conic-gradient(
+        from 140deg,
+        var(--cs-ring-1, #111827),
+        var(--cs-ring-2, #c9a227),
+        var(--cs-ring-1, #111827)
+      );
     }
 
     .cs-ring.is-rounded {
-      border-radius: 24px;
+      border-radius: 26px;
     }
 
     .cs-item:hover .cs-ring {
@@ -281,25 +522,29 @@ m.styles = j`
     }
 
     .cs-avatar {
+      position: relative;
       width: 100%;
       height: 100%;
       border-radius: inherit;
       background: #f5f5f5;
-      padding: 3px;
       overflow: hidden;
     }
 
     .cs-ring.has-ring .cs-avatar {
       background: var(--cs-bg, #ffffff);
+      border: 3px solid var(--cs-bg, #ffffff);
     }
 
     .cs-avatar img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: top center;
       border-radius: inherit;
       display: block;
+      pointer-events: none;
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -312,13 +557,13 @@ m.styles = j`
       bottom: -5px;
       left: 50%;
       transform: translateX(-50%);
-      padding: 0.18rem 0.65rem;
+      padding: 0.2rem 0.7rem;
       border-radius: 9999px;
       font-size: 0.68rem;
       font-weight: 700;
       line-height: 1.3;
       white-space: nowrap;
-      border: 1.5px solid var(--cs-bg, #ffffff);
+      border: 2px solid var(--cs-bg, #ffffff);
       z-index: 2;
       transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -328,8 +573,8 @@ m.styles = j`
     }
 
     .cs-label {
-      margin-top: 0.8rem;
-      font-size: 0.9rem;
+      margin-top: 0.85rem;
+      font-size: 0.92rem;
       font-weight: 700;
       line-height: 1.35;
       max-width: 100%;
@@ -345,12 +590,48 @@ m.styles = j`
       transform: translateY(-2px);
       opacity: 1;
     }
+
+    .cs-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+    }
+
+    .cs-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      border: none;
+      padding: 0;
+      background: rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+    }
+
+    .cs-dot.is-active {
+      width: 22px;
+      background: var(--cs-text, #111827);
+    }
   `;
-let d = m;
-X([
-  B({ type: Object })
-], d.prototype, "config");
-typeof d < "u" && d.registerSallaComponent("salla-category-stories");
+let c = k;
+p([
+  T({ type: Object })
+], c.prototype, "config");
+p([
+  b()
+], c.prototype, "slideIndex");
+p([
+  b()
+], c.prototype, "perView");
+p([
+  b()
+], c.prototype, "dragOffset");
+p([
+  b()
+], c.prototype, "isDragging");
+typeof c < "u" && c.registerSallaComponent("salla-category-stories");
 export {
-  d as default
+  c as default
 };
